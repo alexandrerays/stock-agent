@@ -14,20 +14,7 @@ An AI agent solution on AWS that hosts a FastAPI endpoint for querying real-time
 
 ## Architecture
 
-```
-FastAPI Application (Docker Container on Agentcore)
-    ├── LangGraph ReAct Agent
-    │   ├── Stock Price Tools (yfinance)
-    │   └── Document Retrieval (FAISS + RAG)
-    ├── Cognito JWT Authentication
-    └── Streaming API Endpoint (Server-Sent Events)
-
-AWS Infrastructure (Terraform)        AWS Console
-    ├── Cognito User Pool (auth)       ├── Bedrock Agentcore (runtime)
-    ├── S3 Bucket (documents)          └── ECR (Docker image)
-    ├── IAM Role (permissions)
-    └── Bedrock (model inference)
-```
+![](assets/diagram.png)
 
 ## Prerequisites
 
