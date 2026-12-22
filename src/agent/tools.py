@@ -25,16 +25,26 @@ def retrieve_realtime_stock_price(ticker: str) -> dict[str, Any]:
                 "ticker": ticker
             }
 
-        current_price = data['Close'].iloc[-1]
+        current_price = float(data['Close'].iloc[-1])
         info = stock.info
+
+        # yfinance can omit previousClose or return None/0; report the change
+        # as unknown instead of comparing against 0.
+        previous_close = info.get("previousClose")
+        if previous_close:
+            previous_close = float(previous_close)
+            change = current_price - previous_close
+            change_percent = change / previous_close * 100
+        else:
+            previous_close = change = change_percent = None
 
         return {
             "ticker": ticker,
-            "current_price": float(current_price),
+            "current_price": current_price,
             "currency": info.get("currency", "USD"),
-            "previous_close": float(info.get("previousClose", 0)),
-            "change": float(current_price) - float(info.get("previousClose", 0)),
-            "change_percent": ((float(current_price) - float(info.get("previousClose", 0))) / float(info.get("previousClose", 1))) * 100,
+            "previous_close": previous_close,
+            "change": change,
+            "change_percent": change_percent,
             "timestamp": datetime.now().isoformat(),
             "market_cap": info.get("marketCap"),
             "52_week_high": info.get("fiftyTwoWeekHigh"),
