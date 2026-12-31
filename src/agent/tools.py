@@ -69,8 +69,9 @@ def retrieve_historical_stock_price(
     Args:
         ticker: Stock ticker symbol
         start_date: Start date in YYYY-MM-DD format
-        end_date: End date in YYYY-MM-DD format
-        period: Period if dates not specified (1d, 5d, 1mo, 3mo, 6mo, 1y, 2y, 5y, 10y, ytd, max)
+        end_date: End date in YYYY-MM-DD format (defaults to today when only
+            start_date is given)
+        period: Period if start_date not specified (1d, 5d, 1mo, 3mo, 6mo, 1y, 2y, 5y, 10y, ytd, max)
 
     Returns:
         Dictionary containing historical price data
@@ -78,9 +79,13 @@ def retrieve_historical_stock_price(
     try:
         stock = yf.Ticker(ticker)
 
-        if start_date and end_date:
+        # A start date alone means "from then until today"; yfinance fills in
+        # the end when it is None.
+        if start_date:
             data = stock.history(start=start_date, end=end_date)
+            period_label = f"{start_date} to {end_date or 'today'}"
         else:
+            period_label = period
             data = stock.history(period=period)
 
         if data.empty:
@@ -110,7 +115,7 @@ def retrieve_historical_stock_price(
 
         return {
             "ticker": ticker,
-            "period": period if not (start_date and end_date) else f"{start_date} to {end_date}",
+            "period": period_label,
             "data_points": len(prices),
             "min_price": float(min_price),
             "max_price": float(max_price),
@@ -161,11 +166,11 @@ TOOLS = [
                 },
                 "end_date": {
                     "type": "string",
-                    "description": "End date in YYYY-MM-DD format (optional)"
+                    "description": "End date in YYYY-MM-DD format (optional, defaults to today when start_date is given)"
                 },
                 "period": {
                     "type": "string",
-                    "description": "Period if dates not specified: 1d, 5d, 1mo, 3mo, 6mo, 1y, 2y, 5y, 10y, ytd, max",
+                    "description": "Period if start_date not specified: 1d, 5d, 1mo, 3mo, 6mo, 1y, 2y, 5y, 10y, ytd, max",
                     "default": "3mo"
                 }
             },
